@@ -1,0 +1,32 @@
+name: Build Windows exe
+
+# Runs on every push, and can also be started by hand from the Actions tab.
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # windows-latest already ships Rust + the MSVC build tools, but pinning
+      # stable here keeps things predictable.
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      # Caches the compiled dependencies so later builds take ~1 min
+      # instead of ~5.
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+
+      - name: Build
+        run: cargo build --release
+
+      - name: Upload exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: iphone-audio-bridge
+          path: target/release/iphone-audio-bridge.exe
